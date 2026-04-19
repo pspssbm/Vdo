@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autoplay Loop Player</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 60%);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .card {
+      width: min(960px, 100%);
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .header {
+      padding: 22px 24px 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.15;
+    }
+
+    p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 0 24px 20px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 14px 16px;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      font-size: 15px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .player-wrap {
+      padding: 0 24px 24px;
+    }
+
+    .player {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      background: black;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .placeholder {
+      color: #94a3b8;
+      text-align: center;
+      padding: 24px;
+      line-height: 1.7;
+    }
+
+    video, img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .footer {
+      padding: 0 24px 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    code {
+      background: rgba(255,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>HTTPS Autoplay Loop Player</h1>
+      <p>เลือกไฟล์วิดีโอหรือ GIF จากเครื่อง แล้วระบบจะแสดงผลแบบเล่นวนอัตโนมัติ คล้าย GIF ทันที</p>
+    </div>
+
+    <div class="controls">
+      <input id="fileInput" type="file" accept="video/mp4,video/webm,video/ogg,image/gif" />
+      <button id="playBtn" type="button">เปิดไฟล์</button>
+    </div>
+
+    <div class="player-wrap">
+      <div class="player" id="playerBox">
+        <div class="placeholder">เลือกไฟล์ <code>MP4</code>, <code>WEBM</code>, <code>OGG</code> หรือ <code>GIF</code><br>จากนั้นกด “เปิดไฟล์”</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      ถ้าต้องการใช้ผ่าน HTTPS จริง ให้อัปโหลดไฟล์นี้ขึ้น GitHub Pages, Netlify หรือ Vercel แล้วเปิดผ่านลิงก์ <code>https://</code>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const playBtn = document.getElementById('playBtn');
+    const playerBox = document.getElementById('playerBox');
+
+    playBtn.addEventListener('click', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        alert('กรุณาเลือกไฟล์ก่อน');
+        return;
+      }
+
+      const url = URL.createObjectURL(file);
+      const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name);
+      const isVideo = file.type.startsWith('video/');
+
+      if (isGif) {
+        playerBox.innerHTML = `<img src="${url}" alt="GIF Preview">`;
+        return;
+      }
+
+      if (isVideo) {
+        playerBox.innerHTML = `
+          <video autoplay muted loop playsinline controls>
+            <source src="${url}" type="${file.type}">
+            เบราว์เซอร์นี้ไม่รองรับวิดีโอ
+          </video>`;
+        return;
+      }
+
+      alert('รองรับเฉพาะ MP4, WEBM, OGG และ GIF');
+    });
+  </script>
+</body>
+</html>
